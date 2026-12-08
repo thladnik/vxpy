@@ -21,39 +21,6 @@ VxPy has been tested on Windows 11 and Ubuntu 20.04, 22.04 and 24.04 LTS. It req
 
 [//]: # (* Creating an online analysis routine)
 
-## Roadmap
-
-### Version 0.2: consolidation of core functions and integration of application code into core 
-For version 0.2 the core function API of VxPy v0.1.x (legacy API) will be consolidated and fixed in place for future compatibility with existing experiments. 
-At the same time, plugins, controls, visuals and devices that were added to [VxPy-app](https://github.com/thladnik/vxPy_app) initially and are in use by multiple protocols regularly will be integrated into the VxPy core module. 
-Patches to fix remaining bugs will continue to be released under the v0.2.x release tags for the foreseeable future, but no new features will be added.
-
-### Version 0.3: API changes and introduction of DAG-like architecture
-For version 0.3 some core design features of VxPy will be reworked. 
-This will necessarily come with some changes to the core function API. 
-However, most existing implementations of custom plugins and devices should be able to migrate to 0.3 with minimal changes.
-
-There are two main reasons for these design changes
-1) **Improving performance** of VxPy to enable more complex and computation-intensive experimental designs (such as the existing DeepLabCut tracking or the multiplane 2-photon fluorescence imaging analysis at resonant imaging frame rates)
-2) Making future **code refactors easier** through a better separation of different VxPy core functions
-
-Some of the planned changes include
-* **Implementation of an explicit directed acyclical graph (DAG) like architecture** (formerly implemented through the `_load_order` of plugins and custom signal triggers). 
-   This will enable separate routines - even logically connected ones - to run on individual processes and also help with the separation of sources, computations and sinks.
-* Allowing **multiple instances of analysis routines** on separate DAG branches. 
-   Currently in VxPy, an analysis routine can be access from remote processes through the class's `instance` method to read out shared values or configuration states.
-   However, this also means that any routine may at most have one instance running at any time. 
-   In cases where multiple instances are required, subclasses have to be used, which in turn can lead to inheritance issues for shared values. 
-   This change would allow for instances of a routine to run completely separately on their respective subtrees.  
-* **Addition of dynamic shared attributes** that can be added at runtime by making use of the `shared_memory` module added with Python 3.8. 
-   Previously, shared attributes that are available across all processes, had to be declared at program start. 
-   With multiprocessing features that were added with Python 3.8 (after VxPy's inception) many of the former limitations on memory allocation were lifted. 
-   This change will make it easier to create analysis routines which have very large and/or variable numbers of output variables (such as for example the results of image segmentations) and decrease overall memory requirements.
-* **Implementation of backend agnostic user interface API**. 
-   Currently, communication between the UI and other parts of VxPy is mostly (with some exceptions in the core UI) achieved through state-dependent changes. 
-   This makes debugging of problems easier for custom routines, but may also be less intuitive and clunky when planning and implementing the program flow.
-   A generic UI-program interface would help with this be providing a dedicated way of communication between the analysis routine and its user interface.
-
 ## Installation
 
 ### Installing Python
@@ -95,6 +62,47 @@ Upon first start, VxPy will download demo data files, which may take some additi
 
 > [!NOTE] 
 > Because of changes with regard to multiple inheritances in PySide6 (https://bugreports.qt.io/browse/PYSIDE-1564), PySide is currently locked to 6.4.3 until this issue is patched in VxPy. This also requires NumPy to be locked to the latest 1.x release (1.26.4).
+
+
+## Roadmap
+
+The VxPy core is currently being re-written in order to improve performance, by leveraging features implemented in newer Python versions, and to maintain better code separation between components for easier refactors in the future. 
+
+The rewrite will require Python 3.11+ (as of the time of this writing, Python 3.8 to 3.10 are EOL). 
+
+Note that in the future Python v0.1.x will be maintained as vxpy-legacy (in the `legacy` branch) in order to ensure complete compatibility with past experiments and routines. 
+
+### Version vxpy-legacy: consolidation of core and integration of application code into core (currently `main`)
+For version 0.2 the core function API of VxPy v0.1.x (legacy API) will be consolidated and fixed in-place for future compatibility with existing experiments. 
+At the same time, plugins, controls, visuals and devices that were added to [VxPy-app](https://github.com/thladnik/vxPy_app) initially and are in use by multiple protocols regularly will be integrated into the VxPy core module. 
+Patches to fix remaining bugs will continue to be released under the `legacy` release tags for the foreseeable future, but no new features will be added.
+
+### Version 0.3: API changes and introduction of DAG-like architecture (currently `dev`)
+For version 0.3 some core design features of VxPy will be reworked. 
+This will necessarily come with some changes to the core function API. 
+However, most existing implementations of custom plugins and devices should be able to migrate to 0.3 with minimal changes.
+
+There are two main reasons for these design changes
+1) **Improving performance** of VxPy to enable more complex and computation-intensive experimental designs (such as the existing DeepLabCut tracking or the multiplane 2-photon fluorescence imaging analysis at resonant imaging frame rates)
+2) Making future **code refactors easier** through a better separation of different VxPy core functions
+
+Some of the planned changes include
+* **Implementation of an explicit directed acyclical graph (DAG) like architecture** (formerly implemented through the `_load_order` of plugins and custom signal triggers). 
+   This will enable separate routines - even logically connected ones - to run on individual processes and also help with the separation of sources, computations and sinks.
+* Allowing **multiple instances of analysis routines** on separate DAG branches. 
+   Currently in VxPy, an analysis routine can be access from remote processes through the class's `instance` method to read out shared values or configuration states.
+   However, this also means that any routine may at most have one instance running at any time. 
+   In cases where multiple instances are required, subclasses have to be used, which in turn can lead to inheritance issues for shared values. 
+   This change would allow for instances of a routine to run completely separately on their respective subtrees.  
+* **Addition of dynamic shared attributes** that can be added at runtime by making use of the `shared_memory` module added with Python 3.8. 
+   Previously, shared attributes that are available across all processes, had to be declared at program start. 
+   With multiprocessing features that were added with Python 3.8 many of the former limitations on memory allocation were lifted. 
+   This change will make it easier to create analysis routines which have very large and/or variable numbers of output variables (such as for example the results of image segmentations) and decrease overall memory requirements.
+* **Implementation of backend agnostic user interface API**. 
+   Currently, communication between the UI and other parts of VxPy is mostly (with some exceptions in the core UI) achieved through state-dependent changes. 
+   This makes debugging of problems easier for custom routines, but may also be less intuitive and clunky when planning and implementing the program flow.
+   A generic UI-program interface would help with this be providing a dedicated way of communication between the analysis routine and its user interface.
+
 
 ## Compatible devices
 
